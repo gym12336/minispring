@@ -57,7 +57,7 @@ public abstract class AbstractBorrowWorkflow {
         recordStore.add(record);
 
         onBorrowed(record, book);
-        publisher.publish(new BorrowSucceededEvent(record.userId(), record.bookId(), days));
+        publisher.publish(new BorrowSucceededEvent(record.userId(), record.bookId(), book.title(), days));
         return BorrowResult.borrowed(days);
     }
 

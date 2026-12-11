@@ -2,6 +2,7 @@ package edu.course.demo.library.policy;
 
 import edu.course.demo.library.domain.BorrowerRole;
 import edu.course.demo.library.domain.LibraryException;
+import edu.course.minispring.annotation.Qualifier;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -11,14 +12,16 @@ import java.util.Objects;
  * 按身份选择借阅策略（策略模式的上下文）。
  *
  * <p>构造器写成两个具体参数而不是 List/Map，是因为 MiniSpring 只支持
- * 「单构造器 + 按类型/Qualifier 注入」；集合注入不在框架范围内。
- * 接入容器时给两个参数加 @Qualifier("studentPolicy") / @Qualifier("teacherPolicy")。</p>
+ * 「单构造器 + 按类型/Qualifier 注入」，集合注入不在框架范围内。
+ * 两种策略都实现 {@link BorrowPolicy}，按类型查找会有两个候选，
+ * 因此必须用 {@code @Qualifier} 精确指定。</p>
  */
 public final class BorrowPolicyRouter {
 
     private final Map<BorrowerRole, BorrowPolicy> policies = new EnumMap<>(BorrowerRole.class);
 
-    public BorrowPolicyRouter(BorrowPolicy studentPolicy, BorrowPolicy teacherPolicy) {
+    public BorrowPolicyRouter(@Qualifier("studentPolicy") BorrowPolicy studentPolicy,
+                              @Qualifier("teacherPolicy") BorrowPolicy teacherPolicy) {
         register(studentPolicy);
         register(teacherPolicy);
     }
