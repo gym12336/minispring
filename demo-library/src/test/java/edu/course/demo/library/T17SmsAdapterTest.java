@@ -25,12 +25,14 @@ class T17SmsAdapterTest {
     private LegacySmsClient client;
     private NoticeSender sender;
 
+    /** 每个测试都给适配器接上一个新的模拟短信客户端，避免上次的发送记录影响本次计数。 */
     @BeforeEach
     void setUp() {
         client = new LegacySmsClient();
         sender = new SmsNoticeAdapter(client);
     }
 
+    /** 用 {@code send} 发送一条到期提醒，再核对短信客户端的记录，确认号码和正文都没变，也没有重复发送。 */
     @Test
     @DisplayName("L07 适配器把接收者与内容原样转给 pushText，且只调用一次")
     void adaptsSendToPushText() {
@@ -43,6 +45,7 @@ class T17SmsAdapterTest {
         );
     }
 
+    /** 故意让短信发送失败，检查适配器是否只尝试一次，并通过异常告诉调用者哪个号码发送失败。 */
     @Test
     @DisplayName("L08 网关返回 false 时抛 NoticeDeliveryException，消息含接收者")
     void mapsFalseToException() {
@@ -57,6 +60,7 @@ class T17SmsAdapterTest {
         );
     }
 
+    /** 检查短信适配器是否实现了统一的通知接口，确保需要 {@code NoticeSender} 的地方可以使用它。 */
     @Test
     @DisplayName("适配器对外是 NoticeSender，调用方无需知道 LegacySmsClient")
     void adapterIsUsableAsNoticeSender() {

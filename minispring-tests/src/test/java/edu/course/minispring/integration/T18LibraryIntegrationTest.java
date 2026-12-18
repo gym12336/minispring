@@ -36,6 +36,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @DisplayName("T18 图书借阅容器集成")
 class T18LibraryIntegrationTest {
 
+    /**
+     * 学生通过容器提供的服务借书，应获得 14 天借期。图书变为已借出，并新增一条借阅记录。
+     * 同时检查 borrow 的日志和计时是否按进入、开始计时、结束计时、退出的顺序出现。
+     */
     @Test
     @DisplayName("L06 经容器取得业务接口：借阅成功且拦截器轨迹固定")
     void monitoredInterfaceRunsThroughProxy() {
@@ -60,6 +64,10 @@ class T18LibraryIntegrationTest {
         }
     }
 
+    /**
+     * 改用短信通知后，学生 U01 借到《重构》时应只触发一次短信发送，
+     * 内容应包含书名和 14 天的借期，负责记录借阅情况的监听器也应收到一次通知。
+     */
     @Test
     @DisplayName("L07 切换到短信适配器：工作流与监听器不变，pushText 恰好一次")
     void smsAdapterIsInjectedWithoutChangingWorkflow() {
@@ -86,6 +94,10 @@ class T18LibraryIntegrationTest {
         }
     }
 
+    /**
+     * 故意让短信发送失败，检查调用者能否收到通知失败的异常。
+     * 发短信之前已经办完借阅，所以书仍是已借出状态，借阅记录也应保留一条。
+     */
     @Test
     @DisplayName("L08 短信网关返回 false：适配器抛异常，状态与记录不回滚")
     void smsFailurePropagatesAndDoesNotRollBack() {
@@ -108,6 +120,10 @@ class T18LibraryIntegrationTest {
         }
     }
 
+    /**
+     * 故意用具体类 LibraryService 获取带监控的借阅服务。
+     * 容器应报告类型不匹配，并提示改用业务接口，这里对应 LibraryOperations。
+     */
     @Test
     @DisplayName("按实现类获取已增强的 Bean 时给出明确类型错误")
     void concreteLookupOfProxiedBeanIsRejected() {
@@ -122,6 +138,10 @@ class T18LibraryIntegrationTest {
         }
     }
 
+    /**
+     * 在两个独立的容器里，分别让同一位教师用邮件和短信接收借阅通知。
+     * 两次借阅的成功标志应一致，教师借期都应为 30 天。
+     */
     @Test
     @DisplayName("两套配置产生相同的业务结果，差异只在通知渠道")
     void bothConfigurationsShareTheSameBusinessOutcome() {
@@ -150,6 +170,10 @@ class T18LibraryIntegrationTest {
         );
     }
 
+    /**
+     * 先正常获取借阅服务，再故意查找不存在的 missingBean。
+     * 统计中应恰好有一次失败，所有成功和失败的次数相加应等于总请求数。
+     */
     @Test
     @DisplayName("外部 getBean 统计满足 total = success + failed")
     void accessStatsStayConsistent() {
@@ -162,6 +186,7 @@ class T18LibraryIntegrationTest {
             context.getBean(LibraryOperations.class);
             assertThrows(Exception.class, () -> context.getBean("missingBean"));
 
+            // 前面连接监听器和准备图书时也调用了 getBean，因此总次数还包括那些成功的请求。
             BeanAccessStats stats = context.getBeanAccessStats();
             assertAll(
                     () -> assertEquals(stats.totalRequests(),
@@ -171,10 +196,12 @@ class T18LibraryIntegrationTest {
         }
     }
 
+    /** 在测试开始前放入一本可借的《重构》，编号为 B001。 */
     private static void seed(MiniApplicationContext context) {
         context.getBean(BookRepository.class).add(new Book("B001", "重构", new AvailableState()));
     }
 
+    /** 从全部监控记录中筛出指定方法的调用阶段，保留原始顺序供测试比对。 */
     private static List<String> stagesOf(List<AopEvent> events, String methodName) {
         return events.stream()
                 .filter(event -> methodName.equals(event.method()))

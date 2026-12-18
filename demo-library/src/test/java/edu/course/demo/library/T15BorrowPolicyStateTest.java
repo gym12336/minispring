@@ -38,6 +38,7 @@ class T15BorrowPolicyStateTest {
     private LibraryBorrowWorkflow workflow;
     private LibraryService service;
 
+    /** 每个测试都从空的借阅记录开始，准备两本可借的书和一本正在维修的书。 */
     @BeforeEach
     void setUp() {
         books = new BookRepository();
@@ -52,6 +53,7 @@ class T15BorrowPolicyStateTest {
         books.add(new Book("B003", "设计模式", new AvailableState()));
     }
 
+    /** 学生借《重构》应获得 14 天借期。借出后，书的状态应变为“已借出”，并留下一条借阅记录。 */
     @Test
     @DisplayName("L01 学生借可用图书：成功、14 天、转为 BORROWED、记录 +1")
     void studentBorrowsForFourteenDays() {
@@ -65,6 +67,7 @@ class T15BorrowPolicyStateTest {
         );
     }
 
+    /** 教师借《设计模式》应按教师规则获得 30 天借期，系统也应更新图书状态并记下一次借阅。 */
     @Test
     @DisplayName("L02 教师借可用图书：成功、30 天")
     void teacherBorrowsForThirtyDays() {
@@ -78,6 +81,7 @@ class T15BorrowPolicyStateTest {
         );
     }
 
+    /** 学生借走《重构》后，教师再借同一本书应收到“已借出”的提示，原有状态和记录数都应保持不变。 */
     @Test
     @DisplayName("L03 重复借已借出图书：拒绝，状态与记录数不变")
     void borrowedBookIsRejectedWithoutSideEffects() {
@@ -94,6 +98,7 @@ class T15BorrowPolicyStateTest {
         );
     }
 
+    /** 尝试借《领域驱动设计》时，系统应提示该书正在维修，保留维修状态，借阅记录仍为零条。 */
     @Test
     @DisplayName("L04 借维修中的图书：拒绝，状态与记录数不变")
     void maintenanceBookIsRejectedWithoutSideEffects() {
@@ -107,6 +112,7 @@ class T15BorrowPolicyStateTest {
         );
     }
 
+    /** 学生还书后，这本书应恢复可借状态。再次借出后，系统应保留前后两次借阅的记录。 */
     @Test
     @DisplayName("L05 归还原书后恢复 AVAILABLE，并可再次借阅")
     void borrowedBookCanBeReturnedAndBorrowedAgain() {
@@ -126,6 +132,7 @@ class T15BorrowPolicyStateTest {
         );
     }
 
+    /** 《设计模式》还没借出去，直接还书应被拒绝，书仍然可以借。 */
     @Test
     @DisplayName("可用状态图书不能被归还")
     void availableBookCannotBeReturned() {
@@ -138,6 +145,7 @@ class T15BorrowPolicyStateTest {
         );
     }
 
+    /** 故意借一本没有登记的书，检查系统能否报错，并在异常中保留查不到的编号 B999。 */
     @Test
     @DisplayName("借阅不存在的图书抛 BookNotFoundException")
     void unknownBookIsReported() {
@@ -146,6 +154,7 @@ class T15BorrowPolicyStateTest {
         assertEquals("B999", ex.bookId());
     }
 
+    /** 先后借出两本书，负责记录最近借出书名的 {@code onBorrowed} 应执行两次，最后记下《设计模式》。 */
     @Test
     @DisplayName("模板方法扩展点在每次成功借阅后执行一次")
     void templateMethodHookRunsOncePerBorrow() {
@@ -158,6 +167,7 @@ class T15BorrowPolicyStateTest {
         );
     }
 
+    /** 借维修中的书会被拒绝，此时记录最近借出书名的 {@code onBorrowed} 执行次数应为 0。 */
     @Test
     @DisplayName("被拒绝的借阅不触发模板方法扩展点")
     void rejectedBorrowDoesNotRunHook() {

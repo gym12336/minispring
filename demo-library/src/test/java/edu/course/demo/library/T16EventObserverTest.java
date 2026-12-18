@@ -34,6 +34,7 @@ class T16EventObserverTest {
     private CountingListener noticeListener;
     private CountingListener auditListener;
 
+    /** 每个测试都准备一本可借的《重构》，用两个独立的监听器分别统计通知和审计收到的消息。 */
     @BeforeEach
     void setUp() {
         books = new BookRepository();
@@ -51,6 +52,7 @@ class T16EventObserverTest {
         books.add(new Book("B001", "重构", new AvailableState()));
     }
 
+    /** 学生借走一本书后，检查通知和审计两个监听器是否都只收到一条借阅成功的消息。 */
     @Test
     @DisplayName("借阅成功：通知与审计各收到一次")
     void successPublishesOnceToEachListener() {
@@ -62,6 +64,7 @@ class T16EventObserverTest {
         );
     }
 
+    /** 第一次借书成功，第二次借同一本书被拒绝。两个监听器的计数都应该停留在 1。 */
     @Test
     @DisplayName("借阅被拒绝：不发布事件")
     void rejectionPublishesNothing() {
@@ -75,6 +78,7 @@ class T16EventObserverTest {
         );
     }
 
+    /** 核对通知监听器收到的消息，确认学生 U01 借的是 B001，借期为 14 天。 */
     @Test
     @DisplayName("事件内容包含借阅者、图书与借期")
     void eventCarriesUserBookAndDays() {
@@ -88,6 +92,7 @@ class T16EventObserverTest {
         );
     }
 
+    /** 学生和教师各借走一本书后，每个监听器都应收到两条消息，注册的监听器仍只有两个。 */
     @Test
     @DisplayName("两次成功借阅产生两个事件，监听器顺序无关")
     void twoBorrowsPublishTwoEvents() {
@@ -103,6 +108,7 @@ class T16EventObserverTest {
         );
     }
 
+    /** 借书再还书，检查还书是否成功，以及通知监听器是否只收到借书时的那一条消息。 */
     @Test
     @DisplayName("归还操作不发布借阅成功事件")
     void returnDoesNotPublishEvent() {
